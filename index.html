@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARES | Smart Emergency Command & Response System</title>
+
+  <!-- Google Fonts: Orbitron for headers, Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="ares-container">
+    <!-- 1. TACTICAL SIDEBAR -->
+    <aside class="ares-sidebar">
+      <div class="ares-logo" onclick="showAresSection('liveMonitor')">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div class="ares-logo-text">ARES<span> SAFETY</span></div>
+      </div>
+
+      <nav class="ares-nav" role="navigation" aria-label="Main Navigation">
+        <a onclick="showAresSection('liveMonitor')" class="ares-nav-link active" role="button" tabindex="0" id="nav-liveMonitor">
+          <i class="fa-solid fa-gauge-high"></i> <span>Live Dashboard</span>
+        </a>
+        <a onclick="showAresSection('aiPredictor')" class="ares-nav-link" role="button" tabindex="0" id="nav-aiPredictor">
+          <i class="fa-solid fa-brain"></i> <span>Risk Predictor</span>
+        </a>
+        <a onclick="showAresSection('gisMap')" class="ares-nav-link" role="button" tabindex="0" id="nav-gisMap">
+          <i class="fa-solid fa-map-location-dot"></i> <span>Evacuation Map</span>
+        </a>
+        <a onclick="showAresSection('rescueBoard')" class="ares-nav-link" role="button" tabindex="0" id="nav-rescueBoard">
+          <i class="fa-solid fa-truck-medical"></i> <span>Rescue Teams</span>
+        </a>
+        <a onclick="showAresSection('citizenPortal')" class="ares-nav-link" role="button" tabindex="0" id="nav-citizenPortal">
+          <i class="fa-solid fa-people-group"></i> <span>Report & SOS</span>
+        </a>
+        <a onclick="showAresSection('academyTests')" class="ares-nav-link" role="button" tabindex="0" id="nav-academyTests">
+          <i class="fa-solid fa-graduation-cap"></i> <span>Learn & Practice</span>
+        </a>
+        <a onclick="showAresSection('emergencyKit')" class="ares-nav-link" role="button" tabindex="0" id="nav-emergencyKit">
+          <i class="fa-solid fa-kit-medical"></i> <span>Emergency Kit</span>
+        </a>
+        <a onclick="showAresSection('analyticsAdmin')" class="ares-nav-link" role="button" tabindex="0" id="nav-analyticsAdmin">
+          <i class="fa-solid fa-chart-column"></i> <span>My Progress</span>
+        </a>
+        <a onclick="logoutAres()" class="ares-nav-link logout-btn" role="button" tabindex="0">
+          <i class="fa-solid fa-power-off"></i> <span>Log Out</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Readiness Monitor -->
+      <div class="sidebar-readiness">
+        <h5>Your Preparedness</h5>
+        <div class="readiness-bar">
+          <div id="sidebarBarFill" class="readiness-bar-fill"></div>
+        </div>
+        <span id="sidebarReadinessValue">0%</span>
+      </div>
+    </aside>
+
+    <!-- 2. MAIN CONTAINER AREA -->
+    <main class="ares-main-content">
+      <!-- TOP COMMAND BAR -->
+      <header class="ares-topbar">
+        <div class="topbar-title">
+          <h2 id="topbarTitle">Safety Dashboard</h2>
+        </div>
+
+        <div class="topbar-controls">
+          <!-- Pulser threat indicator -->
+          <div id="systemThreatBadge" class="status-badge">
+            <span class="status-dot"></span>
+            <span id="systemThreatText">ALL CLEAR</span>
+          </div>
+
+          <!-- Language Dropdown -->
+          <select id="langSelector" class="lang-selector" onchange="changeLanguage()" aria-label="Select Language">
+            <option value="en">EN | English</option>
+            <option value="es">ES | Español</option>
+            <option value="vi">VI | Tiếng Việt</option>
+            <option value="hi">HI | हिन्दी</option>
+          </select>
+
+          <!-- User rank -->
+          <div class="operator-profile">
+            <div class="operator-avatar"><i class="fa-solid fa-user-gear"></i></div>
+            <div class="operator-info">
+              <span class="operator-name" id="operatorNameDisplay">User</span>
+              <span class="operator-rank" id="operatorRankDisplay">Beginner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION: LIVE MONITOR DASHBOARD -->
+      <section id="liveMonitor" class="ares-section active">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="monitor_title">Live Safety Dashboard</h1>
+            <p data-key="monitor_subtitle">See what's happening right now — sensor readings, active alerts, and emergency updates at a glance.</p>
+          </div>
+        </div>
+
+        <!-- Metric Grid -->
+        <div class="dashboard-overview-grid">
+          <div class="metric-card primary-theme">
+            <div class="metric-header">
+              <span data-key="threat_level">Current Safety Level</span>
+              <i class="fa-solid fa-radiation"></i>
+            </div>
+            <div class="metric-value" id="monitorThreatLevel">Watch</div>
+            <div class="metric-trend trend-flat">
+              <i class="fa-solid fa-arrows-left-right"></i> <span data-key="system_stable">Everything Normal</span>
+            </div>
+          </div>
+
+          <div class="metric-card warning-theme">
+            <div class="metric-header">
+              <span data-key="active_threats">Reported Incidents</span>
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="metric-value" id="monitorActiveThreats">0</div>
+            <div class="metric-trend trend-up">
+              <i class="fa-solid fa-arrow-trend-up"></i> <span id="monitorThreatTrendText">Being Monitored</span>
+            </div>
+          </div>
+
+          <div class="metric-card secondary-theme">
+            <div class="metric-header">
+              <span data-key="deployed_volunteers">Rescue Teams Active</span>
+              <i class="fa-solid fa-truck-medical"></i>
+            </div>
+            <div class="metric-value" id="monitorRescuers">0</div>
+            <div class="metric-trend trend-flat">
+              <i class="fa-solid fa-circle-check"></i> <span id="monitorRescuersStatus">Ready</span>
+            </div>
+          </div>
+
+          <div class="metric-card accent-theme">
+            <div class="metric-header">
+              <span data-key="shelter_occupancy">Kit Readiness</span>
+              <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div class="metric-value" id="monitorShelter">14%</div>
+            <div class="metric-trend trend-down">
+              <i class="fa-solid fa-arrow-trend-down"></i> <span data-key="sufficient_slots">Pack your kit!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- IoT Sensor Sparklines Grid -->
+        <div class="telemetry-sensors-grid">
+          <div class="sensor-card">
+            <div class="sensor-info">
+              <span class="sensor-name" data-key="sensor_seismic">Earthquake Sensor</span>
+              <span class="sensor-node">Sensor 1</span>
+            </div>
+            <div class="sensor-data-row">
+              <div>
+                <span class="sensor-value" id="sensorSeismicValue">1.2</span>
+                <span class="sensor-unit">Hz</span>
+              </div>
+              <span class="sensor-status active" id="sensorSeismicStatus">Safe</span>
+            </div>
+            <canvas id="canvasSeismic" class="sparkline-canvas"></canvas>
+          </div>
+
+          <div class="sensor-card">
+            <div class="sensor-info">
+              <span class="sensor-name" data-key="sensor_toxic">Gas Leak Sensor</span>
+              <span class="sensor-node">Sensor 2</span>
+            </div>
+            <div class="sensor-data-row">
+              <div>
+                <span class="sensor-value" id="sensorGasValue">18</span>
+                <span class="sensor-unit">ppm</span>
+              </div>
+              <span class="sensor-status active" id="sensorGasStatus">Safe</span>
+            </div>
+            <canvas id="canvasGas" class="sparkline-canvas"></canvas>
+          </div>
+
+          <div class="sensor-card">
+            <div class="sensor-info">
+              <span class="sensor-name" data-key="sensor_radiation">Radiation Sensor</span>
+              <span class="sensor-node">Sensor 3</span>
+            </div>
+            <div class="sensor-data-row">
+              <div>
+                <span class="sensor-value" id="sensorRadValue">0.12</span>
+                <span class="sensor-unit">μSv</span>
+              </div>
+              <span class="sensor-status active" id="sensorRadStatus">Normal</span>
+            </div>
+            <canvas id="canvasRad" class="sparkline-canvas"></canvas>
+          </div>
+
+          <div class="sensor-card">
+            <div class="sensor-info">
+              <span class="sensor-name" data-key="sensor_wind">Wind Speed Sensor</span>
+              <span class="sensor-node">Sensor 4</span>
+            </div>
+            <div class="sensor-data-row">
+              <div>
+                <span class="sensor-value" id="sensorWindValue">12</span>
+                <span class="sensor-unit">km/h</span>
+              </div>
+              <span class="sensor-status active" id="sensorWindStatus">Stable</span>
+            </div>
+            <canvas id="canvasWind" class="sparkline-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Two column split: Alerts Log vs GIS Quick View -->
+        <div class="dashboard-split-layout">
+          <!-- Alerts Feed Panel -->
+          <div class="dashboard-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-terminal"></i> <span data-key="alert_logs">Recent Alerts</span></h3>
+              <span class="sensor-node" style="background:var(--accent-glow);color:var(--accent);">Live Updates</span>
+            </div>
+            <div class="alerts-stream-container" id="alertsTerminalLog">
+              <!-- Content generated dynamically -->
+            </div>
+          </div>
+
+          <!-- GIS Quick View Panel -->
+          <div class="dashboard-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-map-location-dot"></i> <span data-key="map_projection">Area Radar View</span></h3>
+              <button onclick="showAresSection('gisMap')" class="cmd-btn cmd-btn-secondary" style="padding:4px 10px;font-size:0.75rem;">
+                <i class="fa-solid fa-expand"></i> <span data-key="full_screen">Open Full Map</span>
+              </button>
+            </div>
+            <div class="gis-quick-panel">
+              <div class="gis-map-placeholder">
+                <canvas id="gisRadarCanvas" class="gis-canvas-radar"></canvas>
+              </div>
+              <div class="gis-map-details">
+                <div class="gis-detail-row">
+                  <span data-key="tracked_nodes">Sensors Online:</span>
+                  <strong id="gisTrackedNodes">16/16</strong>
+                </div>
+                <div class="gis-detail-row">
+                  <span data-key="evacuation_route">Escape Routes:</span>
+                  <strong id="gisEvacRouteState" style="color:var(--secondary)">READY</strong>
+                </div>
+                <div class="gis-detail-row">
+                  <span data-key="gps_accuracy">GPS Accuracy:</span>
+                  <strong>± 0.25 meters</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: AI PREDICTOR ENGINE -->
+      <section id="aiPredictor" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="ai_title">AI Risk Predictor</h1>
+            <p data-key="ai_subtitle">Our AI analyzes current conditions to predict the likelihood of different disasters happening nearby.</p>
+          </div>
+        </div>
+
+        <div class="ai-predictor-layout">
+          <!-- Categories Column -->
+          <div class="ai-category-list">
+            <div onclick="selectAiCategory('natural')" class="ai-cat-card active" id="ai-cat-natural">
+              <i class="fa-solid fa-volcano"></i>
+              <div class="ai-cat-details">
+                <span class="ai-cat-name" data-key="cat_natural">Natural Disasters</span>
+                <span class="ai-cat-danger" id="ai-cat-natural-level" style="color:var(--secondary)">Low Risk (12%)</span>
+              </div>
+            </div>
+
+            <div onclick="selectAiCategory('biological')" class="ai-cat-card" id="ai-cat-biological">
+              <i class="fa-solid fa-biohazard"></i>
+              <div class="ai-cat-details">
+                <span class="ai-cat-name" data-key="cat_biological">Disease Outbreaks</span>
+                <span class="ai-cat-danger" id="ai-cat-biological-level" style="color:var(--secondary)">Low Risk (4%)</span>
+              </div>
+            </div>
+
+            <div onclick="selectAiCategory('industrial')" class="ai-cat-card" id="ai-cat-industrial">
+              <i class="fa-solid fa-industry"></i>
+              <div class="ai-cat-details">
+                <span class="ai-cat-name" data-key="cat_industrial">Industrial Accidents</span>
+                <span class="ai-cat-danger" id="ai-cat-industrial-level" style="color:var(--secondary)">Low Risk (8%)</span>
+              </div>
+            </div>
+
+            <div onclick="selectAiCategory('environmental')" class="ai-cat-card" id="ai-cat-environmental">
+              <i class="fa-solid fa-seedling"></i>
+              <div class="ai-cat-details">
+                <span class="ai-cat-name" data-key="cat_environmental">Climate & Weather</span>
+                <span class="ai-cat-danger" id="ai-cat-environmental-level" style="color:var(--warning)">Moderate (38%)</span>
+              </div>
+            </div>
+
+            <div onclick="selectAiCategory('social')" class="ai-cat-card" id="ai-cat-social">
+              <i class="fa-solid fa-users-rays"></i>
+              <div class="ai-cat-details">
+                <span class="ai-cat-name" data-key="cat_social">Public Safety Risks</span>
+                <span class="ai-cat-danger" id="ai-cat-social-level" style="color:var(--secondary)">Low Risk (15%)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Forecast display -->
+          <div class="ai-forecast-display">
+            <div class="ai-forecast-header">
+              <div class="ai-forecast-title">
+                <i id="aiForecastIcon" class="fa-solid fa-volcano"></i>
+                <h2 id="aiForecastName">Natural Hazards</h2>
+              </div>
+              <div class="ai-accuracy-badge">AI Confidence: 94.6%</div>
+            </div>
+
+            <div class="ai-forecast-metrics">
+              <div class="ai-metric-box">
+                <h4 data-key="probability_index">How Likely?</h4>
+                <div id="aiDangerProbability" style="color:var(--secondary)">12%</div>
+              </div>
+              <div class="ai-metric-box">
+                <h4 data-key="warning_state">Risk Level</h4>
+                <div id="aiAlertClassification" style="color:var(--secondary)">SAFE</div>
+              </div>
+              <div class="ai-metric-box">
+                <h4 data-key="forecast_onset">When Could It Happen?</h4>
+                <div id="aiForecastOnset" style="font-size:1.15rem;margin-top:0.4rem;">N/A</div>
+              </div>
+            </div>
+
+            <div class="ai-rec-box">
+              <h4 id="aiMitigationTitle"><i class="fa-solid fa-clipboard-check"></i> What You Should Do</h4>
+              <ul id="aiActionRecommendations">
+                <!-- Action list dynamically populated -->
+              </ul>
+            </div>
+
+            <div style="text-align: right;">
+              <button onclick="runAiPredictionModel()" class="cmd-btn">
+                <i class="fa-solid fa-rotate"></i> <span data-key="run_simulation">Re-Analyze Risks</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: INTERACTIVE GIS & SMART EVACUATION -->
+      <section id="gisMap" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="gis_title">Evacuation & Safety Map</h1>
+            <p data-key="gis_subtitle">See where dangers are, find the nearest safe shelters, and follow escape routes — all on a live interactive map.</p>
+          </div>
+        </div>
+
+        <div class="gis-layout-grid">
+          <!-- Map Viewport -->
+          <div class="gis-viewport-wrapper">
+            <div class="gis-map-header-bar">
+              <h3 style="font-family:var(--font-heading);font-size:1rem;color:#fff;"><i class="fa-solid fa-layer-group"></i> <span data-key="tactical_view">Interactive Map View</span></h3>
+              <div class="gis-map-tools">
+                <button onclick="toggleGisGrid()" id="btnGisGrid" class="gis-tool-btn active">
+                  <i class="fa-solid fa-table-cells"></i> <span data-key="overlay_grid">Show Grid</span>
+                </button>
+                <button onclick="clearGisPins()" class="gis-tool-btn">
+                  <i class="fa-solid fa-trash-can"></i> <span data-key="clear_flags">Clear Markers</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas GIS Container -->
+            <div class="gis-canvas-container">
+              <canvas id="gisMainCanvas" class="gis-canvas-map"></canvas>
+            </div>
+            
+            <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:10px;text-align:center;">
+              <i class="fa-solid fa-circle-info"></i> <span data-key="map_interaction_info">Click anywhere on the map to mark a location, send a rescue team, or report a danger!</span>
+            </div>
+          </div>
+
+          <!-- Safe Shelters Sidebar -->
+          <div class="gis-sidebar-panel">
+            <div class="shelter-list-card">
+              <h3 style="font-family:var(--font-heading);font-size:1rem;color:#fff;margin-bottom:1.25rem;"><i class="fa-solid fa-house-shield" style="color:var(--secondary)"></i> <span data-key="shelter_beacons">Nearby Safe Shelters</span></h3>
+              <div class="shelter-stream" id="sheltersListContainer">
+                <!-- shelter lists dynamically filled -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: VOLUNTEER & RESCUE COORDINATION -->
+      <section id="rescueBoard" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="volunteer_title">Rescue Team Coordination</h1>
+            <p data-key="volunteer_subtitle">Send rescue teams to where they're needed, track their progress, and see how shelters are filling up.</p>
+          </div>
+        </div>
+
+        <div class="rescue-coordination-grid">
+          <!-- Dispatch Console -->
+          <div class="dispatch-panel-card">
+            <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:#fff;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:0.75rem;"><i class="fa-solid fa-satellite-dish" style="color:var(--primary)"></i> <span data-key="dispatch_console">Send a Rescue Team</span></h3>
+            
+            <div class="dispatch-input-group">
+              <label for="dispatchIncidentSelector" data-key="select_incident">Which emergency needs help?</label>
+              <select id="dispatchIncidentSelector" class="dispatch-select">
+                <!-- populated from reports state -->
+              </select>
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="dispatchSquadSelector" data-key="assign_squad">Choose a rescue team</label>
+              <select id="dispatchSquadSelector" class="dispatch-select">
+                <option value="Squad Alpha">Squad Alpha (Elite Mobile Unit)</option>
+                <option value="Squad Beta">Squad Beta (First Aid Specialist)</option>
+                <option value="Squad Delta">Squad Delta (Search & Evacuation)</option>
+                <option value="Squad Gamma">Squad Gamma (Community Support)</option>
+              </select>
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="dispatchObjectiveSelector" data-key="objective_type">What should they do?</label>
+              <select id="dispatchObjectiveSelector" class="dispatch-select">
+                <option value="Evacuate Area">Emergency Evacuation</option>
+                <option value="Deliver Medical Aid">First Aid Assistance</option>
+                <option value="Supply Distribution">Food/Water Distribution</option>
+                <option value="Hazard Containment">Hazard Area Containment</option>
+              </select>
+            </div>
+
+            <button onclick="dispatchRescueSquad()" class="cmd-btn" style="width:100%;margin-top:1.5rem;">
+              <i class="fa-solid fa-paper-plane"></i> <span data-key="launch_squad">LAUNCH TACTICAL DISPATCH</span>
+            </button>
+          </div>
+
+          <!-- Active Missions list -->
+          <div class="active-missions-panel">
+            <div class="panel-header" style="margin-bottom:1.5rem;">
+              <h3><i class="fa-solid fa-bars-progress"></i> <span data-key="active_missions">Ongoing Rescue Missions</span></h3>
+              <span class="sensor-node" id="missionsCountLabel">0 Active</span>
+            </div>
+            <div class="missions-list" id="activeMissionsContainer">
+              <!-- mission cards populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: CITIZEN PORTAL & MESSAGING SIMULATOR -->
+      <section id="citizenPortal" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="citizen_title">Report an Emergency & SOS</h1>
+            <p data-key="citizen_subtitle">Saw something dangerous? Report it here. Need immediate help? Hit the SOS button to alert everyone nearby.</p>
+          </div>
+        </div>
+
+        <div class="citizen-portal-layout">
+          <!-- Citizens report form -->
+          <div class="report-hazard-card">
+            <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:#fff;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:0.75rem;"><i class="fa-solid fa-bullhorn" style="color:var(--primary)"></i> <span data-key="file_citizen_report">Report a Danger You See</span></h3>
+            
+            <div class="dispatch-input-group">
+              <label for="reportHazardType" data-key="sighting_hazard_type">What type of danger?</label>
+              <select id="reportHazardType" class="dispatch-select">
+                <option value="Earthquake">Earthquake (Natural)</option>
+                <option value="Flood">Flood (Natural)</option>
+                <option value="Chemical Spill">Chemical Spill (Technological)</option>
+                <option value="Pandemic">Outbreak / Sickness (Biological)</option>
+                <option value="Forest Fire">Forest / Urban Fire (Natural/Manmade)</option>
+                <option value="Stampede">Crowd Crush / Stampede</option>
+              </select>
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="reportSeverity" data-key="sighting_severity">How serious is it?</label>
+              <select id="reportSeverity" class="dispatch-select">
+                <option value="Watch">Low — I'm not sure yet</option>
+                <option value="Alert">Medium — It looks dangerous</option>
+                <option value="Critical">High — People are in danger NOW</option>
+              </select>
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="reportLocation" data-key="sighting_location">Where is it? (click on map or type X, Y)</label>
+              <input type="text" id="reportLocation" class="dispatch-input" placeholder="e.g. 250, 180 (or click the map)">
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="reportDescription" data-key="sighting_description">Describe what you see</label>
+              <input type="text" id="reportDescription" class="dispatch-input" placeholder="Enter emergency details...">
+            </div>
+
+            <button onclick="submitCitizenReport()" class="cmd-btn" style="width:100%;margin-top:1.25rem;">
+              <i class="fa-solid fa-circle-check"></i> <span data-key="submit_sighting">SUBMIT INCIDENT REPORT</span>
+            </button>
+          </div>
+
+          <!-- SOS trigger panel -->
+          <div class="sos-panel-card">
+            <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:#fff;margin-bottom:1rem;"><i class="fa-solid fa-bell" style="color:var(--accent)"></i> <span data-key="sos_panic_station">Emergency SOS Button</span></h3>
+            <p style="font-size:0.85rem;color:var(--text-secondary);max-width:320px;" data-key="sos_warning_info">Press this if you need immediate help! It will send your location to all nearby rescue teams and trigger an emergency alert.</p>
+            
+            <div class="sos-panic-btn-wrapper">
+              <div class="sos-pulse-ring"></div>
+              <div class="sos-pulse-ring" style="animation-delay:0.7s"></div>
+              <div onclick="triggerSystemSosEvent()" class="sos-panic-btn-outer">
+                <div class="sos-panic-btn-inner">SOS</div>
+              </div>
+            </div>
+            
+            <div id="sosDistressLog" style="font-family:var(--font-heading);font-size:0.8rem;color:var(--accent);font-weight:700;letter-spacing:0.5px;">
+              [ SYSTEM STANDBY - BEACON DEACTIVATED ]
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Radio & Mesh channel -->
+        <div class="radio-hub-layout">
+          <!-- Oscillating wave -->
+          <div class="dashboard-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-wave-square"></i> <span data-key="radio_frequencies">Emergency Radio Signal</span></h3>
+              <span class="sensor-node">146.520 MHz</span>
+            </div>
+            <div class="radio-wave-box">
+              <canvas id="radioWaveCanvas" class="radio-wave-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Radio messages panel -->
+          <div class="dashboard-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-walkie-talkie"></i> <span data-key="radio_transceiver">Emergency Chat Room</span></h3>
+              <span class="sensor-node">Live Chat</span>
+            </div>
+            <div class="dispatch-input-group" style="margin-bottom:10px;">
+              <input type="text" id="radioMeshInput" class="dispatch-input" placeholder="Type your message here..." onkeydown="handleRadioInput(event)">
+            </div>
+            <div class="alerts-stream-container" id="radioMeshTerminalLog" style="height:115px;">
+              <!-- radio logs filled dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: ACADEMY & DISASTER LIBRARIES -->
+      <section id="academyTests" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="academy_title">Learn About Disasters</h1>
+            <p data-key="academy_subtitle">Read easy-to-understand guides about different disasters, then test your knowledge with fun quizzes!</p>
+          </div>
+        </div>
+
+        <!-- Academy state headers -->
+        <div class="academy-welcome-card">
+          <div class="academy-welcome-info">
+            <h2 id="academyRankLabel">Specialist Officer</h2>
+            <p><span data-key="readiness_milestone">Goal: Complete all guides and tests to reach Expert level!</span></p>
+          </div>
+          <div class="academy-welcome-stat">
+            <div class="academy-stat-box">
+              <label data-key="academy_xp">Points Earned</label>
+              <div id="academyXpValue">1400</div>
+            </div>
+            <div class="academy-stat-box">
+              <label data-key="quizzes_graded">Tests Passed</label>
+              <div id="academyQuizzesSecured">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="academy-grid">
+          <!-- Course 1 -->
+          <div onclick="openDisasterGuide('Earthquake')" class="academy-course-card natural-course">
+            <div class="course-icon-row">
+              <i class="fa-solid fa-house-crack"></i>
+              <span class="course-badge">Natural</span>
+            </div>
+            <h3 class="course-title">Earthquakes & Tsunamis</h3>
+            <p class="course-desc">Learn what causes earthquakes and tsunamis, how to stay safe during one, and when to evacuate.</p>
+            <div class="course-footer">
+              <span>XP: +150</span>
+              <span class="course-action"><span data-key="launch_academy">Start Learning</span> <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+
+          <!-- Course 2 -->
+          <div onclick="openDisasterGuide('Pandemic')" class="academy-course-card bio-course">
+            <div class="course-icon-row">
+              <i class="fa-solid fa-biohazard"></i>
+              <span class="course-badge">Biological</span>
+            </div>
+            <h3 class="course-title">Epidemic & Viral Outbreaks</h3>
+            <p class="course-desc">Understand how diseases spread, how to protect yourself, and what quarantine really means.</p>
+            <div class="course-footer">
+              <span>XP: +200</span>
+              <span class="course-action"><span data-key="launch_academy">Launch Academy</span> <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+
+          <!-- Course 3 -->
+          <div onclick="openDisasterGuide('Chemical Spill')" class="academy-course-card tech-course">
+            <div class="course-icon-row">
+              <i class="fa-solid fa-flask-vial"></i>
+              <span class="course-badge">Industrial</span>
+            </div>
+            <h3 class="course-title">Industrial & Chemical Safety</h3>
+            <p class="course-desc">Learn about chemical spills, gas leaks, and factory accidents — and what to do if you're near one.</p>
+            <div class="course-footer">
+              <span>XP: +180</span>
+              <span class="course-action"><span data-key="launch_academy">Launch Academy</span> <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+
+          <!-- Course 4 -->
+          <div onclick="openDisasterGuide('Heatwave')" class="academy-course-card env-course">
+            <div class="course-icon-row">
+              <i class="fa-solid fa-seedling"></i>
+              <span class="course-badge">Environmental</span>
+            </div>
+            <h3 class="course-title">Climate, Droughts & Fires</h3>
+            <p class="course-desc">Learn about heatwaves, wildfires, droughts, and how to protect yourself from extreme weather.</p>
+            <div class="course-footer">
+              <span>XP: +160</span>
+              <span class="course-action"><span data-key="launch_academy">Launch Academy</span> <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+
+          <!-- Course 5 -->
+          <div onclick="openDisasterGuide('Stampede')" class="academy-course-card social-course">
+            <div class="course-icon-row">
+              <i class="fa-solid fa-users-rays"></i>
+              <span class="course-badge">Social</span>
+            </div>
+            <h3 class="course-title">Crowd Control & Stampedes</h3>
+            <p class="course-desc">Know how to stay safe in large crowds, avoid stampedes, and protect yourself in public emergencies.</p>
+            <div class="course-footer">
+              <span>XP: +170</span>
+              <span class="course-action"><span data-key="launch_academy">Launch Academy</span> <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+
+          <!-- Interactive Test Module -->
+          <div onclick="launchAresTrainingTest()" class="academy-course-card" style="border-color:var(--secondary);background:rgba(52,211,153,0.03);">
+            <div class="course-icon-row">
+              <i class="fa-solid fa-clipboard-question" style="color:var(--secondary);background:rgba(52,211,153,0.08);"></i>
+              <span class="course-badge" style="background:var(--secondary-glow);color:var(--secondary);">Evaluation</span>
+            </div>
+            <h3 class="course-title" style="color:var(--secondary)">Take a Quiz!</h3>
+            <p class="course-desc">Test what you've learned! Get 75% or higher to pass and earn bonus points.</p>
+            <div class="course-footer">
+              <span style="color:var(--secondary)">XP: +300</span>
+              <span class="course-action" style="color:var(--secondary)"><span data-key="start_test">Start Quiz</span> <i class="fa-solid fa-circle-play"></i></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: DISASTER DETAIL SLIDE VIEWS -->
+      <section id="hazardPage" class="ares-section disaster-viewer-section">
+        <button class="back-btn" onclick="showAresSection('academyTests')" style="background:none;border:none;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;gap:8px;font-size:0.95rem;margin-bottom:1.5rem;">
+          <i class="fa-solid fa-arrow-left"></i> <span data-key="back_to_academy">Back to Learning Hub</span>
+        </button>
+
+        <div class="viewer-grid">
+          <!-- Left side -->
+          <div class="viewer-left-card">
+            <div class="viewer-hazard-icon-box">
+              <i id="viewerHazardIcon" class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h2 class="viewer-hazard-title" id="viewerHazardTitle">Earthquake</h2>
+            <span class="viewer-hazard-cat" id="viewerHazardCategory">Natural</span>
+
+            <div style="margin-top:2rem;width:100%;">
+              <button onclick="markHazardLearned()" id="btnMarkLearned" class="cmd-btn" style="width:100%;">
+                <i class="fa-solid fa-check"></i> <span data-key="mark_completed">I've Learned This!</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right side details -->
+          <div class="viewer-content-card" id="viewerContentDetails">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: EMERGENCY SURVIVAL GEAR KIT -->
+      <section id="emergencyKit" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="kit_title">Build Your Emergency Kit</h1>
+            <p data-key="kit_subtitle">Check off items as you pack them into your real emergency bag. Getting to 100% means you're fully prepared!</p>
+          </div>
+        </div>
+
+        <div class="gear-kit-layout">
+          <!-- Sidebar categories -->
+          <div class="gear-categories-card">
+            <div class="gear-cat-list">
+              <button onclick="selectGearCategory('water', this)" class="gear-cat-btn active">
+                <i class="fa-solid fa-glass-water"></i> <span data-key="kit_water">Water</span>
+              </button>
+              <button onclick="selectGearCategory('food', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-bowl-food"></i> <span data-key="kit_food">Food</span>
+              </button>
+              <button onclick="selectGearCategory('medical', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-suitcase-medical"></i> <span data-key="kit_medical">First Aid</span>
+              </button>
+              <button onclick="selectGearCategory('communication', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-tower-broadcast"></i> <span data-key="kit_comm">Communication</span>
+              </button>
+              <button onclick="selectGearCategory('tools', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-screwdriver-wrench"></i> <span data-key="kit_tools">Tools</span>
+              </button>
+              <button onclick="selectGearCategory('clothing', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-shirt"></i> <span data-key="kit_clothing">Clothing</span>
+              </button>
+              <button onclick="selectGearCategory('shelter', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-campground"></i> <span data-key="kit_shelter">Shelter</span>
+              </button>
+              <button onclick="selectGearCategory('sanitation', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-soap"></i> <span data-key="kit_hygiene">Hygiene</span>
+              </button>
+              <button onclick="selectGearCategory('documents', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-file-contract"></i> <span data-key="kit_docs">Documents</span>
+              </button>
+              <button onclick="selectGearCategory('financial', this)" class="gear-cat-btn">
+                <i class="fa-solid fa-wallet"></i> <span data-key="kit_money">Cash & Cards</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Items Panel -->
+          <div class="gear-items-panel">
+            <div class="gear-progress-block">
+              <div class="gear-progress-radial">
+                <div class="gear-progress-percentage" id="gearProgressText">0%</div>
+              </div>
+              <div class="gear-progress-details">
+                <h4 data-key="kit_packing_density">Packing Progress</h4>
+                <span id="gearPackedRatioLabel">0 / 0 Items Packed</span>
+              </div>
+            </div>
+
+            <div class="gear-items-grid" id="gearItemsGrid">
+              <!-- item checkboxes dynamically generated -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: SYSTEM ANALYTICS & ADMIN (Layman-Friendly) -->
+      <section id="analyticsAdmin" class="ares-section">
+        <div class="section-head">
+          <div class="section-head-title">
+            <h1 data-key="analytics_title">📊 My Learning Dashboard</h1>
+            <p data-key="analytics_subtitle">See how much you've learned, what you've completed, and where you can improve — all in simple terms.</p>
+          </div>
+        </div>
+
+        <!-- Row 1: Your Knowledge Level (Big Card) -->
+        <div class="analytics-hero-card" id="analyticsHeroCard">
+          <div class="analytics-hero-left">
+            <div class="analytics-hero-emoji" id="analyticsHeroEmoji">🌱</div>
+            <div class="analytics-hero-info">
+              <h2 id="analyticsLevelLabel" style="font-family:var(--font-heading);font-size:1.6rem;color:#fff;margin:0;">Beginner</h2>
+              <p style="font-size:0.9rem;color:var(--text-secondary);margin:4px 0 0;">Your overall disaster preparedness level</p>
+            </div>
+          </div>
+          <div class="analytics-hero-right">
+            <div class="analytics-hero-score-ring">
+              <svg viewBox="0 0 120 120" class="analytics-ring-svg">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+                <circle id="analyticsRingProgress" cx="60" cy="60" r="52" fill="none" stroke="var(--secondary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s ease;"/>
+              </svg>
+              <div class="analytics-ring-text">
+                <span id="analyticsOverallPct" style="font-family:var(--font-heading);font-size:1.8rem;color:#fff;">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Quick Stats (Simple Numbers) -->
+        <div class="analytics-quick-stats">
+          <div class="analytics-stat-tile">
+            <div class="analytics-stat-icon" style="background:rgba(56,189,248,0.1);color:var(--primary);">📝</div>
+            <div class="analytics-stat-info">
+              <span class="analytics-stat-value" id="analyticsStatTests">0</span>
+              <span class="analytics-stat-label">Tests Taken</span>
+            </div>
+          </div>
+          <div class="analytics-stat-tile">
+            <div class="analytics-stat-icon" style="background:rgba(52,211,153,0.1);color:var(--secondary);">✅</div>
+            <div class="analytics-stat-info">
+              <span class="analytics-stat-value" id="analyticsStatAvg">0%</span>
+              <span class="analytics-stat-label">Average Score</span>
+            </div>
+          </div>
+          <div class="analytics-stat-tile">
+            <div class="analytics-stat-icon" style="background:rgba(251,113,133,0.1);color:var(--accent);">📚</div>
+            <div class="analytics-stat-info">
+              <span class="analytics-stat-value" id="analyticsStatGuides">0/6</span>
+              <span class="analytics-stat-label">Guides Learned</span>
+            </div>
+          </div>
+          <div class="analytics-stat-tile">
+            <div class="analytics-stat-icon" style="background:rgba(245,158,11,0.1);color:var(--warning);">🎒</div>
+            <div class="analytics-stat-info">
+              <span class="analytics-stat-value" id="analyticsStatGear">0%</span>
+              <span class="analytics-stat-label">Kit Packed</span>
+            </div>
+          </div>
+          <div class="analytics-stat-tile">
+            <div class="analytics-stat-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;">⭐</div>
+            <div class="analytics-stat-info">
+              <span class="analytics-stat-value" id="analyticsStatXP">0</span>
+              <span class="analytics-stat-label">Total XP Earned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Knowledge Per Category (Simple Bars) -->
+        <div class="admin-analytics-grid" style="grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="analytics-panel" style="padding:1.5rem;">
+            <div class="panel-header" style="margin-bottom:1.25rem;">
+              <h3><i class="fa-solid fa-brain"></i> <span>📈 Knowledge By Disaster Type</span></h3>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+              Your best score in each category. Take tests to fill these bars!
+            </p>
+
+            <div id="analyticsCategoryBars" style="display:flex;flex-direction:column;gap:14px;">
+              <!-- 5 category progress bars injected by JS -->
+              <div class="analytics-cat-row">
+                <div class="analytics-cat-label">
+                  <span>🌋 Natural Hazards</span>
+                  <span class="analytics-cat-score" id="catScoreNatural">Not tested yet</span>
+                </div>
+                <div class="analytics-cat-bar-bg"><div class="analytics-cat-bar-fill" id="catBarNatural" style="width:0%;background:var(--primary);"></div></div>
+              </div>
+
+              <div class="analytics-cat-row">
+                <div class="analytics-cat-label">
+                  <span>🦠 Biological Threats</span>
+                  <span class="analytics-cat-score" id="catScoreBiological">Not tested yet</span>
+                </div>
+                <div class="analytics-cat-bar-bg"><div class="analytics-cat-bar-fill" id="catBarBiological" style="width:0%;background:var(--secondary);"></div></div>
+              </div>
+
+              <div class="analytics-cat-row">
+                <div class="analytics-cat-label">
+                  <span>🏭 Industrial Safety</span>
+                  <span class="analytics-cat-score" id="catScoreIndustrial">Not tested yet</span>
+                </div>
+                <div class="analytics-cat-bar-bg"><div class="analytics-cat-bar-fill" id="catBarIndustrial" style="width:0%;background:var(--warning);"></div></div>
+              </div>
+
+              <div class="analytics-cat-row">
+                <div class="analytics-cat-label">
+                  <span>🌿 Climate & Environment</span>
+                  <span class="analytics-cat-score" id="catScoreEnvironmental">Not tested yet</span>
+                </div>
+                <div class="analytics-cat-bar-bg"><div class="analytics-cat-bar-fill" id="catBarEnvironmental" style="width:0%;background:#06b6d4;"></div></div>
+              </div>
+
+              <div class="analytics-cat-row">
+                <div class="analytics-cat-label">
+                  <span>👥 Social & Public Safety</span>
+                  <span class="analytics-cat-score" id="catScoreSocial">Not tested yet</span>
+                </div>
+                <div class="analytics-cat-bar-bg"><div class="analytics-cat-bar-fill" id="catBarSocial" style="width:0%;background:var(--accent);"></div></div>
+              </div>
+            </div>
+
+            <div style="margin-top:1.25rem;padding:12px;background:rgba(52,211,153,0.05);border:1px solid rgba(52,211,153,0.12);border-radius:8px;">
+              <p style="font-size:0.78rem;color:var(--text-secondary);margin:0;text-align:center;">
+                💡 <strong style="color:#fff;">Tip:</strong> Scoring 75% or higher means you've <strong style="color:var(--secondary);">passed</strong> that category!
+              </p>
+            </div>
+          </div>
+
+          <!-- What I've Completed (Marked Items) -->
+          <div class="analytics-panel" style="padding:1.5rem;">
+            <div class="panel-header" style="margin-bottom:1.25rem;">
+              <h3><i class="fa-solid fa-clipboard-check"></i> <span>✅ What I've Completed</span></h3>
+            </div>
+
+            <!-- Guides Completed -->
+            <div style="margin-bottom:1.25rem;">
+              <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;display:flex;justify-content:space-between;">
+                <span>📖 Study Guides Completed</span>
+                <strong id="analyticsGuideCountLabel" style="color:var(--primary);">0 / 6</strong>
+              </div>
+              <div id="analyticsGuideChips" style="display:flex;flex-wrap:wrap;gap:6px;min-height:30px;">
+                <span style="font-size:0.78rem;color:var(--text-secondary);font-style:italic;padding:4px 0;">No guides completed yet — visit the Academy!</span>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid rgba(255,255,255,0.05);margin:0.75rem 0;"></div>
+
+            <!-- Packed Gear Summary -->
+            <div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;display:flex;justify-content:space-between;">
+                <span>🎒 Emergency Kit Items Packed</span>
+                <strong id="analyticsGearCountLabel" style="color:var(--secondary);">0 / 34</strong>
+              </div>
+              <div class="analytics-cat-bar-bg" style="height:10px;margin-bottom:8px;">
+                <div id="analyticsGearBarFill" class="analytics-cat-bar-fill" style="width:0%;background:linear-gradient(90deg,var(--secondary),#10b981);height:100%;"></div>
+              </div>
+              <div id="analyticsGearChips" style="display:flex;flex-wrap:wrap;gap:5px;max-height:120px;overflow-y:auto;padding-right:4px;">
+                <span style="font-size:0.78rem;color:var(--text-secondary);font-style:italic;padding:4px 0;">No items packed yet — build your kit!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Test History Table -->
+        <div class="dashboard-panel" style="margin-top:1.25rem;">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> <span>📋 My Test History</span></h3>
+            <span class="sensor-node" id="analyticsHistoryBadge" style="background: var(--primary-glow); color: var(--primary);">All Records</span>
+          </div>
+          <div style="overflow-x: auto; max-height: 280px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;" id="analyticsTestHistoryTable">
+              <thead>
+                <tr style="border-bottom: 2px solid rgba(255,255,255,0.08); color: var(--text-secondary);">
+                  <th style="padding: 10px 8px;">#</th>
+                  <th style="padding: 10px 8px;">Date</th>
+                  <th style="padding: 10px 8px;">Category</th>
+                  <th style="padding: 10px 8px; text-align: center;">Correct</th>
+                  <th style="padding: 10px 8px; text-align: center;">Score</th>
+                  <th style="padding: 10px 8px; text-align: center;">Result</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTestHistoryBody">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 30px 0; color: var(--text-secondary); font-style: italic;">
+                    No tests taken yet. Go to <strong style="color:var(--primary);">Academy & Training</strong> and start a test!
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 5: Admin Config (collapsed at bottom) -->
+        <div class="dashboard-panel" style="margin-top:1.25rem;">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-sliders"></i> <span data-key="admin_parameters">⚙️ System Settings</span></h3>
+          </div>
+          <div class="gis-map-details" style="background:transparent;border:none;padding:0;display:grid;grid-template-columns:repeat(3, 1fr);gap:1.5rem;">
+            <div class="dispatch-input-group">
+              <label for="adminThreatMultiplier" data-key="ai_sensitivity">Simulation Difficulty</label>
+              <select id="adminThreatMultiplier" class="dispatch-select" onchange="updateAdminConfigurations()">
+                <option value="1.0">Normal (realistic)</option>
+                <option value="1.5">Hard (more dangers)</option>
+                <option value="2.0">Extreme (stress test)</option>
+              </select>
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="adminSensorFrequency" data-key="iot_polling">Sensor Update Speed</label>
+              <select id="adminSensorFrequency" class="dispatch-select" onchange="updateAdminConfigurations()">
+                <option value="1500">Fast (1.5 seconds)</option>
+                <option value="3000">Nominal (3.0 seconds)</option>
+                <option value="6000">Idle (6.0 seconds)</option>
+              </select>
+            </div>
+
+            <div class="dispatch-input-group">
+              <label for="adminAutoEvacTrigger" data-key="auto_evac">Auto Emergency Alerts</label>
+              <select id="adminAutoEvacTrigger" class="dispatch-select" onchange="updateAdminConfigurations()">
+                <option value="true">Automatic (recommended)</option>
+                <option value="false">Manual only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. MOBILE PHONE IN-APP SIMULATOR OVERLAY -->
+      <div class="mobile-simulator-tab">
+        <button onclick="toggleMobileSimulator()" class="mobile-simulator-toggle-btn" id="mobileSimToggleBtn" aria-label="Toggle Mobile Simulator">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+        </button>
+      </div>
+
+      <div class="mobile-simulator-frame" id="mobileSimulatorFrame">
+        <!-- Phone Speaker Camera Notch -->
+        <div class="phone-notch">
+          <div class="notch-speaker"></div>
+          <div class="notch-camera"></div>
+        </div>
+
+        <div class="phone-screen">
+          <div class="phone-header">
+            <span>ARES Mobile</span>
+            <span id="phoneClockDisplay">21:30</span>
+          </div>
+
+          <div class="phone-body">
+            <div class="phone-title" data-key="phone_appName">SafeCampus SOS</div>
+            <div class="phone-subtitle" data-key="phone_status">Mesh Connectivity: Active</div>
+
+            <!-- Glowing emergency SOS in mockup -->
+            <div onclick="triggerSystemSosEvent()" class="phone-sos-btn-outer">
+              <div class="sos-pulse-ring" style="width:110px;height:110px;"></div>
+              <div class="phone-sos-btn-inner">SOS</div>
+            </div>
+
+            <div class="phone-status-indicator" id="phoneStatusLabel">
+              <i class="fa-solid fa-circle-check" style="color:var(--secondary)"></i> <span data-key="phone_all_safe">You're Safe</span>
+            </div>
+
+            <div class="phone-features-list">
+              <button onclick="toggleMobileEmergencyBeacon()" class="phone-btn phone-btn-danger">
+                <i class="fa-solid fa-tower-broadcast"></i> <strong data-key="phone_broadcast_beacon">Send My Location</strong>
+              </button>
+              <button onclick="showAresSection('citizenPortal'); toggleMobileSimulator();" class="phone-btn">
+                <i class="fa-solid fa-camera"></i> <span data-key="phone_report_sighting">Report Danger</span>
+              </button>
+              <button onclick="showAresSection('gisMap'); toggleMobileSimulator();" class="phone-btn">
+                <i class="fa-solid fa-compass"></i> <span data-key="phone_find_shelters">Find Safe Shelter</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="phone-home-pill"></div>
+        </div>
+      </div>
+
+      <!-- 9. DIALOG OVERLAY - TACTICAL MULTIPLE CHOICE EVALUATION -->
+      <div id="quizOverlay" class="ares-overlay">
+        <div class="ares-dialog">
+          <div class="dialog-head">
+            <span class="dialog-title" id="quizDialogTitle">ARES Evaluator Test</span>
+            <button onclick="closeQuizOverlay()" class="dialog-close" aria-label="Close Test"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="dialog-body" id="quizDialogBody">
+            <!-- Questions injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
